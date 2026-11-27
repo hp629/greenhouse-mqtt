@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基于MQTT的智慧温室环境监控系统</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🌱</div>
+    <div>
+      <h1>智慧温室环境监控</h1>
+      <p class="sub">基于 MQTT 的物联网监控系统 · 设备 greenhouse-01</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <button id="demoBtn" class="btn ghost">演示模式</button>
+    <span class="conn"><i id="dot"></i><span id="connText">连接中…</span></span>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- 左上：温室平面图 -->
+  <section class="card plan-card">
+    <div class="card-head">
+      <h2>温室平面图</h2>
+      <span class="hint">传感器 · 执行器 实时状态</span>
+    </div>
+    <div class="plan">
+      <div class="plan-sun">☀️</div>
+      <div class="plan-grid">
+        <div class="cell sensor"><span class="ico">🌡️</span><b id="pTemp">--</b><small>℃</small><label>温度</label></div>
+        <div class="cell sensor"><span class="ico">💧</span><b id="pHumi">--</b><small>%</small><label>湿度</label></div>
+        <div class="cell sensor"><span class="ico">☀️</span><b id="pLight">--</b><small>lx</small><label>光照</label></div>
+        <div class="cell sensor"><span class="ico">🌱</span><b id="pSoil">--</b><small>%</small><label>土壤湿度</label></div>
+        <div class="cell sensor"><span class="ico">🫧</span><b id="pCo2">--</b><small>ppm</small><label>CO₂</label></div>
+        <div class="cell actuator" id="fan"><span class="ico">🌀</span><label>风扇</label></div>
+        <div class="cell actuator" id="humidifier"><span class="ico">💦</span><label>加湿器</label></div>
+        <div class="cell actuator" id="lamp"><span class="ico">💡</span><label>补光灯</label></div>
+        <div class="cell actuator" id="buzzer"><span class="ico">🔔</span><label>报警器</label></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右上：实时仪表 -->
+  <section class="card gauge-card">
+    <div class="card-head"><h2>实时环境</h2><span class="hint" id="clock">--:--:--</span></div>
+    <div class="gauges">
+      <div class="gauge t"><div class="ring"><div class="inner"><b id="gTemp">--</b><small>℃</small><span>温度</span></div></div></div>
+      <div class="gauge h"><div class="ring"><div class="inner"><b id="gHumi">--</b><small>%</small><span>湿度</span></div></div></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row"><label>光照</label><div class="bar"><i id="bLight"></i></div><span id="vLight">--</span></div>
+      <div class="bar-row"><label>土壤</label><div class="bar"><i id="bSoil"></i></div><span id="vSoil">--</span></div>
+      <div class="bar-row"><label>CO₂</label><div class="bar"><i id="bCo2"></i></div><span id="vCo2">--</span></div>
+    </div>
+    <div class="stats">
+      <div><span>温度区间</span><b id="stTemp">--</b></div>
+      <div><span>湿度区间</span><b id="stHumi">--</b></div>
+      <div><span>采样点</span><b id="stCount">0</b></div>
+    </div>
+  </section>
+
+  <!-- 左下：趋势图 -->
+  <section class="card chart-card">
+    <div class="card-head">
+      <h2>环境趋势</h2>
+      <div class="legend"><i class="l-t"></i>温度 <i class="l-h"></i>湿度</div>
+    </div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <!-- 右下：控制与报警 -->
+  <section class="card side-card">
+    <div class="card-head"><h2>设备控制</h2><span class="hint" id="modeText">自动模式</span></div>
+    <div class="mode-row">
+      <button id="modeBtn" class="btn">切换为手动</button>
+    </div>
+    <div class="switches">
+      <label class="switch"><input type="checkbox" id="swFan"><span>风扇</span></label>
+      <label class="switch"><input type="checkbox" id="swHumidifier"><span>加湿器</span></label>
+      <label class="switch"><input type="checkbox" id="swLamp"><span>补光灯</span></label>
+      <label class="switch"><input type="checkbox" id="swBuzzer"><span>报警器</span></label>
+    </div>
+    <div class="thresholds">
+      <div class="th"><label>温度上限</label><input id="thTemp" type="number" value="30" step="0.5"></div>
+      <div class="th"><label>湿度下限</label><input id="thHumi" type="number" value="40" step="1"></div>
+      <div class="th"><label>光照下限</label><input id="thLight" type="number" value="200" step="10"></div>
+      <div class="th"><label>烟雾阈值</label><input id="thSmoke" type="number" value="300" step="10"></div>
+      <button id="applyTh" class="btn">下发阈值</button>
+    </div>
+    <div class="alarms">
+      <div class="alarm-head">报警记录 <span id="alarmCount">0</span></div>
+      <ul id="alarmList"><li class="empty">暂无报警</li></ul>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
